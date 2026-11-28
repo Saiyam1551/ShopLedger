@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+  <title id="title">ShopLedger application architecture</title>
+  <desc id="desc">Browser UI calls the Express server and API routers. Routers use business modules in lib, configuration, and the JSON store.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#53677f"/></marker>
+    <marker id="arrowAmber" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#c77b12"/></marker>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #182b42; }
+      .title { font-size: 25px; font-weight: 700; }
+      .subtitle { font-size: 14px; fill: #52677d; }
+      .section { font-size: 15px; font-weight: 700; letter-spacing: .35px; }
+      .file { font-size: 13px; font-weight: 700; }
+      .body { font-size: 12px; }
+      .small { font-size: 12px; fill: #52677d; }
+      .card { fill: #ffffff; stroke: #cbd7e4; stroke-width: 1.3; }
+      .panel { fill: #f0f5fa; stroke: #b8c9da; stroke-width: 1.4; }
+      .highlight { fill: #fff3d9; stroke: #d79a35; stroke-width: 1.6; }
+      .flow { fill: none; stroke: #53677f; stroke-width: 2; marker-end: url(#arrow); }
+      .flowAmber { fill: none; stroke: #c77b12; stroke-width: 2; marker-end: url(#arrowAmber); }
+      .badge { fill: #233e5c; }
+      .badgeText { fill: #ffffff; font-size: 12px; font-weight: 700; text-anchor: middle; }
+    </style>
+  </defs>
+  <rect width="1200" height="800" fill="#f6f8fb"/>
+  <text x="32" y="42" class="title">ShopLedger · application architecture</text>
+  <text x="32" y="67" class="subtitle">Browser POS and registers → Express routes → business logic → JSON file store</text>
+  <rect x="848" y="24" width="16" height="16" rx="3" fill="#fff3d9" stroke="#d79a35"/>
+  <text x="872" y="37" class="body">Ticket modules: invoice + tax</text>
+  <text x="32" y="105" class="small">Numbered arrows show the request and persistence path. Route paths below are mounted under /api unless noted.</text>
+
+  <!-- Browser UI -->
+  <rect x="30" y="130" width="245" height="555" rx="12" class="panel"/>
+  <text x="48" y="160" class="section">1 · BROWSER UI</text>
+  <text x="48" y="183" class="file">public/</text>
+  <rect x="45" y="198" width="215" height="62" rx="8" class="card"/>
+  <text x="58" y="220" class="file">index.html</text>
+  <text x="58" y="241" class="body">POS, orders, khata, audit views</text>
+  <rect x="45" y="270" width="215" height="72" rx="8" class="card"/>
+  <text x="58" y="293" class="file">js/app.js</text>
+  <text x="58" y="314" class="body">Fetches API data; handles tabs,</text>
+  <text x="58" y="331" class="body">cart, order and settlement actions</text>
+  <rect x="45" y="352" width="215" height="58" rx="8" class="card"/>
+  <text x="58" y="376" class="file">css/style.css</text>
+  <text x="58" y="397" class="body">Page layout and visual styling</text>
+  <text x="48" y="448" class="file">Visible workflows</text>
+  <circle cx="55" cy="475" r="4" fill="#4d7aab"/><text x="68" y="480" class="body">Catalog + bill desk</text>
+  <circle cx="55" cy="502" r="4" fill="#4d7aab"/><text x="68" y="507" class="body">Order history + cancellation</text>
+  <circle cx="55" cy="529" r="4" fill="#4d7aab"/><text x="68" y="534" class="body">Customer khata + settlement</text>
+  <circle cx="55" cy="556" r="4" fill="#4d7aab"/><text x="68" y="561" class="body">Inventory + GST audit</text>
+  <rect x="45" y="594" width="215" height="67" rx="8" fill="#e6eef7" stroke="#c2d2e2"/>
+  <text x="58" y="619" class="file">HTTP JSON requests</text>
+  <text x="58" y="641" class="body">GET / POST via app.js</text>
+
+  <!-- Server -->
+  <rect x="315" y="130" width="215" height="360" rx="12" class="panel"/>
+  <text x="333" y="160" class="section">2 · EXPRESS SERVER</text>
+  <rect x="330" y="177" width="185" height="134" rx="8" class="card"/>
+  <text x="344" y="201" class="file">server.js</text>
+  <text x="344" y="223" class="body">JSON body parsing</text>
+  <text x="344" y="243" class="body">Serves public/ as static UI</text>
+  <text x="344" y="263" class="body">Mounts four routers at /api</text>
+  <text x="344" y="283" class="body">Exports Express app</text>
+  <rect x="330" y="322" width="185" height="82" rx="8" class="highlight"/>
+  <text x="344" y="346" class="file">GET /orders/:id/invoice</text>
+  <text x="344" y="368" class="body">Loads order, renders HTML</text>
+  <text x="344" y="388" class="body">through lib/invoice.js</text>
+  <rect x="330" y="418" width="185" height="54" rx="8" class="card"/>
+  <text x="344" y="441" class="file">config.js</text>
+  <text x="344" y="461" class="body">Port, shop, tax, stock, coupons</text>
+
+  <!-- Routers -->
+  <rect x="565" y="130" width="260" height="555" rx="12" class="panel"/>
+  <text x="583" y="160" class="section">3 · ROUTERS (routes/)</text>
+  <rect x="580" y="178" width="230" height="103" rx="8" class="card"/>
+  <text x="594" y="201" class="file">products.js</text>
+  <text x="594" y="223" class="body">GET /products · GET /coupons</text>
+  <text x="594" y="245" class="body">Catalog, stock and active promos</text>
+  <rect x="580" y="291" width="230" height="122" rx="8" class="card"/>
+  <text x="594" y="314" class="file">orders.js</text>
+  <text x="594" y="336" class="body">GET /orders · GET /orders/:id</text>
+  <text x="594" y="358" class="body">POST /orders · POST /orders/:id/cancel</text>
+  <text x="594" y="385" class="body">Validates, prices, records orders</text>
+  <rect x="580" y="423" width="230" height="103" rx="8" class="card"/>
+  <text x="594" y="446" class="file">customers.js</text>
+  <text x="594" y="468" class="body">GET /customers</text>
+  <text x="594" y="490" class="body">POST /customers/:id/settle</text>
+  <rect x="580" y="536" width="230" height="132" rx="8" class="card"/>
+  <text x="594" y="559" class="file">reports.js</text>
+  <text x="594" y="581" class="body">GET /reports/dashboard</text>
+  <text x="594" y="603" class="body">GET /reports/gst-reconciliation</text>
+  <text x="594" y="625" class="body">POST /pricing/preview</text>
+  <text x="594" y="647" class="body">GET /admin/export</text>
+
+  <!-- Layer connectors -->
+  <path d="M275 623 H295 V245 H315" class="flow"/>
+  <circle cx="295" cy="440" r="12" class="badge"/><text x="295" y="444" class="badgeText">1</text>
+  <path d="M530 245 H565" class="flow"/>
+  <circle cx="547" cy="245" r="12" class="badge"/><text x="547" y="249" class="badgeText">2</text>
+  <path d="M825 400 H850" class="flow"/>
+  <circle cx="838" cy="400" r="12" class="badge"/><text x="838" y="404" class="badgeText">3</text>
+
+  <!-- Library modules -->
+  <rect x="850" y="130" width="320" height="555" rx="12" class="panel"/>
+  <text x="868" y="160" class="section">4 · BUSINESS MODULES (lib/)</text>
+  <rect x="865" y="178" width="138" height="76" rx="8" class="card"/>
+  <text x="876" y="200" class="file">store.js</text>
+  <text x="876" y="221" class="body">Read/write JSON;</text><text x="876" y="239" class="body">append audit entries</text>
+  <rect x="1012" y="178" width="143" height="76" rx="8" class="card"/>
+  <text x="1023" y="200" class="file">orders.js</text>
+  <text x="1023" y="221" class="body">Create, find, list,</text><text x="1023" y="239" class="body">cancel orders</text>
+  <rect x="865" y="263" width="138" height="76" rx="8" class="card"/>
+  <text x="876" y="285" class="file">inventory.js</text>
+  <text x="876" y="306" class="body">Stock checks,</text><text x="876" y="324" class="body">reserve + release</text>
+  <rect x="1012" y="263" width="143" height="76" rx="8" class="card"/>
+  <text x="1023" y="285" class="file">ledger.js</text>
+  <text x="1023" y="306" class="body">Khata balances,</text><text x="1023" y="324" class="body">debits + settlements</text>
+  <rect x="865" y="348" width="138" height="76" rx="8" class="card"/>
+  <text x="876" y="370" class="file">pricing.js</text>
+  <text x="876" y="391" class="body">Subtotal, discount,</text><text x="876" y="409" class="body">tax + cart totals</text>
+  <rect x="1012" y="348" width="143" height="76" rx="8" class="card"/>
+  <text x="1023" y="370" class="file">coupons.js</text>
+  <text x="1023" y="391" class="body">Normalize, validate,</text><text x="1023" y="409" class="body">calculate discounts</text>
+  <rect x="865" y="433" width="138" height="76" rx="8" class="card"/>
+  <text x="876" y="455" class="file">reports.js</text>
+  <text x="876" y="476" class="body">Dashboard + GST</text><text x="876" y="494" class="body">reconciliation data</text>
+  <rect x="1012" y="433" width="143" height="76" rx="8" class="highlight"/>
+  <text x="1023" y="455" class="file">invoice.js</text>
+  <text x="1023" y="476" class="body">Invoice figures +</text><text x="1023" y="494" class="body">HTML rendering</text>
+  <rect x="865" y="518" width="138" height="76" rx="8" class="card"/>
+  <text x="876" y="540" class="file">dates.js</text>
+  <text x="876" y="561" class="body">Today, date keys,</text><text x="876" y="579" class="body">fiscal year</text>
+  <rect x="1012" y="518" width="143" height="76" rx="8" class="highlight"/>
+  <text x="1023" y="540" class="file">tax.js</text>
+  <text x="1023" y="561" class="body">HSN GST rates +</text><text x="1023" y="579" class="body">CGST / SGST split</text>
+  <rect x="865" y="624" width="290" height="48" rx="8" fill="#e6eef7" stroke="#9db2c8" stroke-width="1.4"/>
+  <text x="879" y="645" class="file">data/db.json</text>
+  <text x="879" y="663" class="body">Products · customers · orders · settlements · auditLog</text>
+
+  <!-- Direct invoice flow and module-to-store persistence -->
+  <path d="M865 216 H840 V648 H865" class="flow"/>
+  <circle cx="840" cy="474" r="12" class="badge"/><text x="840" y="478" class="badgeText">4</text>
+  <text x="871" y="692" class="small">lib/store.js persists JSON data</text>
+
+  <text x="32" y="748" class="small">Verified files: public/index.html, public/js/app.js, public/css/style.css, server.js, config.js, routes/*.js, lib/*.js, data/db.json.</text>
+  <text x="32" y="771" class="small">Amber marks the requested focus modules: lib/invoice.js and lib/tax.js.</text>
+</svg>
